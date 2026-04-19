@@ -1,0 +1,45 @@
+# Nexus P3M — Local Development Stack
+# Postgres 16 per PRD §15 (NFR: PostgreSQL 16).
+# TODO: Compliance §5.1 — at-rest encryption. For local dev we rely on filesystem;
+#       production deployment uses AWS RDS with KMS CMK.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexus_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nexus_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexus_dev_password}
+      POSTGRES_DB: nexus_p3m
+      # Enables schema-per-tenant isolation (Domain Model §14.1)
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - nexus_pgdata:/var/lib/postgresql/data
+      - ./packages/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus_migrator -d nexus_p3m"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command:
+      - "postgres"
+      - "-c"
+      - "log_statement=none"
+      - "-c"
+      - "log_min_duration_statement=500"
+      - "-c"
+      - "max_connections=200"
+
+  # TODO: Phase 7 — add api + web services for one-command demo startup.
+  # api:
+  #   build: ./apps/api
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   ...
+
+volumes:
+  nexus_pgdata:
+    name: nexus_p3m_pgdata
