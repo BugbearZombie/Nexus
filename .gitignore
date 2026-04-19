@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment (Compliance §9.5 — no secrets in VCS)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Testing
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+pnpm-debug.log*
+npm-debug.log*
+
+# Editor
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+
+# Turbo
+.turbo/
+
+# Docker volumes (named, but ignore any stray local mounts)
+pgdata/
+
+# Generated OpenAPI clients cache
+.openapi-cache/
